@@ -1,0 +1,16 @@
+# Secrets
+.env
+*.pem
+*.key
+.vault_pass
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.example.tfvars
+
+# Outils installés localement
+.venv/
+.tools/
