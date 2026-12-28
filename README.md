@@ -2,7 +2,7 @@
 
 Déploiement automatisé d'un site WordPress sur AWS.
 
-État : la stack Docker est prête (`app/`). Terraform et Ansible arrivent ensuite.
+État : la stack Docker (`app/`) et la création des serveurs (`terraform/`) sont prêtes. Ansible arrive ensuite.
 
 ## La stack (`app/`)
 
@@ -24,6 +24,38 @@ Les variables attendues sont dans `app/.env.example`. nginx attend `fullchain.pe
 ```
 
 Le script utilise des mots de passe jetables et un certificat auto-signé, vérifie la stack, puis supprime tout. Il faut Docker, openssl, et les ports 80 et 443 libres.
+
+## Les serveurs (`terraform/`)
+
+| Fichier | Contenu |
+| --- | --- |
+| `terraform.tfvars` | Les choix : région, zone, type de VM, disque, noms DuckDNS |
+| `versions.tf` | Versions des plugins et connexion à AWS |
+| `variables.tf` | Les paramètres acceptés et leurs contrôles |
+| `main.tf` | Clé SSH, pare-feu, serveurs, inventaire Ansible |
+| `outputs.tf` | Ce qui s'affiche à la fin : adresses et commandes SSH |
+
+Un serveur est créé par nom dans `duckdns_names`.
+
+Dans un terminal Linux ou WSL, donner les clés AWS (rien ne s'affiche pour la clé secrète) :
+
+```
+read -p "Access Key ID : " AWS_ACCESS_KEY_ID
+read -s -p "Secret Access Key : " AWS_SECRET_ACCESS_KEY; echo
+export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+```
+
+Puis :
+
+```
+cd terraform
+terraform init      # une seule fois
+terraform plan      # montre ce qui va être créé
+terraform apply     # crée les serveurs
+terraform destroy   # supprime tout
+```
+
+Le state est local : lancer `terraform destroy` avant de quitter la machine, sinon les serveurs restent allumés et il faut les supprimer dans la console.
 
 ## Utilisation de l'IA
 
