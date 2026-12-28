@@ -8,8 +8,10 @@
 .terraform/
 *.tfstate
 *.tfstate.*
-*.tfvars
-!*.example.tfvars
+
+# Générés par Terraform
+.ssh/
+ansible/inventory.yml
 
 # Outils installés localement
 .venv/
