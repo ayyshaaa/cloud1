@@ -1,0 +1,15 @@
+# Réglages publics. Les secrets sont dans vault.yml, chiffré.
+domain_name: "{{ duckdns_name }}.duckdns.org"
+app_dir: /opt/cloud1
+
+db_name: wordpress
+db_user: wordpress
+
+wp_title: Cloud-1
+wp_admin_user: aicha
+wp_user: visiteur
+
+# true : certificat de test, non reconnu par les navigateurs mais sans limite d'essais.
+# false : vrai certificat, limité à 5 par semaine pour un même nom.
+letsencrypt_staging: true
+letsencrypt_dir: "{{ 'letsencrypt-staging' if letsencrypt_staging else 'letsencrypt' }}"
