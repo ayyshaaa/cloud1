@@ -1,0 +1,27 @@
+- name: Mettre à jour DuckDNS
+  block:
+    - name: Faire pointer le nom de domaine vers ce serveur
+      ansible.builtin.uri:
+        url: "{{ duckdns_api }}?domains={{ duckdns_name }}&token={{ duckdns_token }}&ip={{ ansible_host }}&verbose=true"
+        return_content: true
+      register: duckdns_answer
+      until: duckdns_answer.content is defined and duckdns_answer.content is match('OK')
+      retries: 5
+      delay: 5
+      changed_when: "'UPDATED' in duckdns_answer.content"
+      # Le token est dans l'adresse : ne jamais l'afficher.
+      no_log: true
+  rescue:
+    - name: Expliquer l'échec sans montrer le token
+      ansible.builtin.fail:
+        msg: >-
+          DuckDNS a refusé la mise à jour de {{ duckdns_name }}.
+          Vérifie le token (make vault-edit) et que ce nom t'appartient.
+
+- name: Attendre que le nom de domaine donne la bonne adresse
+  ansible.builtin.command: "getent ahostsv4 {{ domain_name }}"
+  register: duckdns_lookup
+  until: ansible_host in duckdns_lookup.stdout
+  retries: 30
+  delay: 10
+  changed_when: false

@@ -1,0 +1,3 @@
+# Installé dans .venv par le Makefile. pip prend la version la plus récente
+# compatible avec le Python de la machine.
+ansible>=10

@@ -26,10 +26,9 @@ get() { curl -ksS --noproxy '*' --resolve "$D:443:127.0.0.1" --resolve "$D:80:12
 code() { [ "$(get -o /dev/null -w '%{http_code}' "$2")" = "$1" ]; }
 contains() { get -L "$1" | grep -q "$2"; }
 not_published() { ! docker compose ps --format '{{.Ports}}' "$1" | grep -q -- '->'; }
-installed() { [ "$(docker compose ps -a --format '{{.State}} {{.ExitCode}}' wordpress-install)" = "exited 0" ]; }
 wait_ready() {
     i=0
-    until installed && code 200 "https://$D/"; do
+    until code 200 "https://$D/"; do
         i=$((i + 1)); [ $i -lt 90 ] || { docker compose ps -a; docker compose logs --tail 30; exit 1; }
         sleep 2
     done
@@ -38,7 +37,7 @@ wpcli() { docker compose run --rm -T --entrypoint wp wordpress-install "$@" 2>/d
 
 cp -r "$src/docker-compose.yml" "$src/nginx" "$src/wordpress" "$work"
 cd "$work"
-mkdir certs
+mkdir certs acme
 openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=$D" \
     -keyout certs/privkey.pem -out certs/fullchain.pem 2>/dev/null
 cat > .env <<END
@@ -56,11 +55,13 @@ WP_USER_PASSWORD=$(pw)
 WP_USER_EMAIL=autrice@example.com
 END
 
-docker compose up -d --quiet-pull
+docker compose up -d --quiet-pull --wait
+docker compose run --rm -T wordpress-install 2>/dev/null
 wait_ready
 
 check "WordPress répond en HTTPS"              code 200 "https://$D/"
 check "HTTP redirige vers HTTPS"               code 301 "http://$D/"
+check "réinstaller ne change rien"             sh -c "docker compose run --rm -T wordpress-install 2>/dev/null | grep -q 'déjà installé'"
 check "la page de connexion s'affiche"         contains "https://$D/wp-login.php" user_login
 check "/phpmyadmin mène à phpMyAdmin"          contains "https://$D/phpmyadmin" pma_username
 check "MariaDB n'est pas exposée"              not_published mariadb
