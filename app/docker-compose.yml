@@ -1,0 +1,116 @@
+# Stack Cloud-1 : un service = un processus = un conteneur.
+# Les valeurs ${...} viennent du fichier .env (voir .env.example), jamais du code.
+name: cloud1
+
+services:
+  mariadb:
+    image: mariadb:11.8
+    restart: always
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?}
+      MARIADB_DATABASE: ${DB_NAME:?}
+      MARIADB_USER: ${DB_USER:?}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?}
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  # PHP-FPM seul : il exécute le PHP, c'est nginx qui parle au navigateur.
+  wordpress:
+    image: wordpress:7.2-php8.4-fpm-alpine
+    restart: always
+    environment: &wordpress_env
+      WORDPRESS_DB_HOST: mariadb
+      WORDPRESS_DB_NAME: ${DB_NAME:?}
+      WORDPRESS_DB_USER: ${DB_USER:?}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:?}
+    volumes:
+      - wp_data:/var/www/html
+    networks:
+      - frontend
+      - backend
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    # L'image copie WordPress dans le volume au premier démarrage, puis lance PHP-FPM.
+    healthcheck:
+      test: ["CMD-SHELL", "test -f wp-config.php && nc -z 127.0.0.1 9000"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  # Tâche ponctuelle : installe le site au premier déploiement, puis s'arrête.
+  # Relancée sur un site déjà installé, elle ne change rien.
+  wordpress-install:
+    image: wordpress:cli-php8.4
+    restart: on-failure:5
+    environment:
+      <<: *wordpress_env
+      DOMAIN_NAME: ${DOMAIN_NAME:?}
+      WP_TITLE: ${WP_TITLE:?}
+      WP_ADMIN_USER: ${WP_ADMIN_USER:?}
+      WP_ADMIN_PASSWORD: ${WP_ADMIN_PASSWORD:?}
+      WP_ADMIN_EMAIL: ${WP_ADMIN_EMAIL:?}
+      WP_USER: ${WP_USER:?}
+      WP_USER_PASSWORD: ${WP_USER_PASSWORD:?}
+      WP_USER_EMAIL: ${WP_USER_EMAIL:?}
+    entrypoint: ["sh", "/install.sh"]
+    volumes:
+      - wp_data:/var/www/html
+      - ./wordpress/install.sh:/install.sh:ro
+    networks:
+      - frontend
+      - backend
+    depends_on:
+      wordpress:
+        condition: service_healthy
+
+  phpmyadmin:
+    image: phpmyadmin:5.2-apache
+    restart: always
+    environment:
+      PMA_HOST: mariadb
+      PMA_ABSOLUTE_URI: https://${DOMAIN_NAME:?}/phpmyadmin/
+    networks:
+      - frontend
+      - backend
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
+  # Seul conteneur accessible depuis internet.
+  nginx:
+    image: nginx:1.30-alpine
+    restart: always
+    environment:
+      DOMAIN_NAME: ${DOMAIN_NAME:?}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - wp_data:/var/www/html:ro
+      - ./nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./certs:/etc/nginx/certs:ro
+    networks:
+      - frontend
+    depends_on:
+      - wordpress
+      - phpmyadmin
+
+volumes:
+  db_data:
+  wp_data:
+
+networks:
+  frontend:
+  # internal : aucun accès depuis ou vers internet. C'est là que vit la base.
+  backend:
+    internal: true
