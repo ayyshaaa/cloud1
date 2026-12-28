@@ -2,7 +2,29 @@
 
 Déploiement automatisé d'un site WordPress sur AWS.
 
-État : la stack Docker (`app/`) et la création des serveurs (`terraform/`) sont prêtes. Ansible arrive ensuite.
+Terraform crée les serveurs, Ansible les configure, Docker Compose y fait tourner WordPress, phpMyAdmin et MariaDB derrière nginx.
+
+## Déployer
+
+Il faut Linux ou WSL, `make`, `curl`, Python 3 avec `venv`, un client SSH, et le dossier du projet dans le système de fichiers Linux (pas `/mnt/c`). Terraform et Ansible sont installés dans le dossier du projet, sans sudo.
+
+```
+make vault     # une seule fois : crée le fichier de secrets chiffré
+make           # crée les serveurs, puis les configure
+make destroy   # supprime tout, à lancer avant de quitter la machine
+```
+
+`make` demande les clés AWS, une confirmation, puis le mot de passe du vault. Le state est local : sans `make destroy`, les serveurs restent allumés et il faut les supprimer dans la console.
+
+| Autre commande | Effet |
+| --- | --- |
+| `make plan` | Montre ce que Terraform va créer, sans rien toucher |
+| `make servers` | Crée les serveurs seulement |
+| `make site` | Configure les serveurs seulement. Peut être relancé sans risque |
+| `make vault-edit` | Modifie les secrets |
+| `make test` | Teste la stack Docker en local, sans AWS |
+
+Pour ne pas retaper les clés AWS à chaque commande, les exporter dans `AWS_ACCESS_KEY_ID` et `AWS_SECRET_ACCESS_KEY`.
 
 ## La stack (`app/`)
 
@@ -10,20 +32,13 @@ Déploiement automatisé d'un site WordPress sur AWS.
 | --- | --- | --- |
 | `nginx` | `nginx:1.30-alpine` | Seul point d'entrée (ports 80 et 443), TLS, aiguillage par URL |
 | `wordpress` | `wordpress:7.2-php8.4-fpm-alpine` | Exécute le PHP du site |
-| `wordpress-install` | `wordpress:cli-php8.4` | Installe le site au premier déploiement, puis s'arrête |
+| `wordpress-install` | `wordpress:cli-php8.4` | Tâche ponctuelle : installe le site au premier déploiement |
+| `certbot` | `certbot/certbot:v5.12.1` | Tâche ponctuelle : obtient et renouvelle le certificat |
 | `phpmyadmin` | `phpmyadmin:5.2-apache` | Administration de la base, sur `/phpmyadmin/` |
 | `mariadb` | `mariadb:11.8` | Base de données, sur un réseau sans accès à internet |
 
 Les données vivent dans deux volumes, `db_data` et `wp_data`.
 Les variables attendues sont dans `app/.env.example`. nginx attend `fullchain.pem` et `privkey.pem` dans `app/certs/`.
-
-## Tester en local
-
-```
-./app/tests/test_stack.sh
-```
-
-Le script utilise des mots de passe jetables et un certificat auto-signé, vérifie la stack, puis supprime tout. Il faut Docker, openssl, et les ports 80 et 443 libres.
 
 ## Les serveurs (`terraform/`)
 
@@ -37,25 +52,19 @@ Le script utilise des mots de passe jetables et un certificat auto-signé, véri
 
 Un serveur est créé par nom dans `duckdns_names`.
 
-Dans un terminal Linux ou WSL, donner les clés AWS (rien ne s'affiche pour la clé secrète) :
+## La configuration (`ansible/`)
 
-```
-read -p "Access Key ID : " AWS_ACCESS_KEY_ID
-read -s -p "Secret Access Key : " AWS_SECRET_ACCESS_KEY; echo
-export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
-```
+| Rôle | Ce qu'il fait |
+| --- | --- |
+| `base` | Paquets de base, pare-feu `ufw` (22, 80, 443) |
+| `docker` | Docker et Docker Compose, démarrés à chaque reboot |
+| `duckdns` | Fait pointer le nom de domaine vers le serveur |
+| `app` | Copie `app/`, écrit le `.env` depuis le vault, démarre les conteneurs |
+| `tls` | Certificat Let's Encrypt et renouvellement chaque nuit |
 
-Puis :
+Les réglages publics sont dans `group_vars/all/main.yml`, les secrets dans `group_vars/all/vault.yml` (chiffré, son contenu est décrit dans `vault.example.yml`).
 
-```
-cd terraform
-terraform init      # une seule fois
-terraform plan      # montre ce qui va être créé
-terraform apply     # crée les serveurs
-terraform destroy   # supprime tout
-```
-
-Le state est local : lancer `terraform destroy` avant de quitter la machine, sinon les serveurs restent allumés et il faut les supprimer dans la console.
+`letsencrypt_staging` vaut `true` pour les essais : le navigateur affiche un avertissement. Passer à `false` pour un vrai certificat. Let's Encrypt en délivre 5 par semaine au plus pour un même nom.
 
 ## Utilisation de l'IA
 

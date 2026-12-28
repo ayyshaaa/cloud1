@@ -1,0 +1,20 @@
+- name: Installer les paquets de base
+  ansible.builtin.apt:
+    name: [ca-certificates, curl, openssl, ufw, unattended-upgrades]
+    update_cache: true
+    cache_valid_time: 3600
+    lock_timeout: 300
+
+# SSH est autorisé avant d'activer le pare-feu, sinon on se couperait l'accès.
+- name: Autoriser SSH, HTTP et HTTPS
+  community.general.ufw:
+    rule: allow
+    port: "{{ item }}"
+    proto: tcp
+  loop: ["22", "80", "443"]
+
+- name: Bloquer toutes les autres entrées
+  community.general.ufw:
+    state: enabled
+    default: deny
+    direction: incoming
