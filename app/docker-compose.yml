@@ -47,11 +47,11 @@ services:
       retries: 10
       start_period: 60s
 
-  # Tâche ponctuelle : installe le site au premier déploiement, puis s'arrête.
-  # Relancée sur un site déjà installé, elle ne change rien.
+  # Tâche ponctuelle, lancée à la demande : docker compose run --rm wordpress-install
+  # Sur un site déjà installé, elle ne change rien.
   wordpress-install:
     image: wordpress:cli-php8.4
-    restart: on-failure:5
+    profiles: [tasks]
     environment:
       <<: *wordpress_env
       DOMAIN_NAME: ${DOMAIN_NAME:?}
@@ -99,11 +99,23 @@ services:
       - wp_data:/var/www/html:ro
       - ./nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
       - ./certs:/etc/nginx/certs:ro
+      - ./acme:/var/www/acme:ro
     networks:
       - frontend
     depends_on:
       - wordpress
       - phpmyadmin
+
+  # Tâche ponctuelle : obtient ou renouvelle le certificat Let's Encrypt.
+  certbot:
+    image: certbot/certbot:v5.12.1
+    profiles: [tasks]
+    volumes:
+      - ./${LETSENCRYPT_DIR:-letsencrypt}:/etc/letsencrypt
+      - ./certs:/certs
+      - ./acme:/var/www/acme
+    networks:
+      - frontend
 
 volumes:
   db_data:

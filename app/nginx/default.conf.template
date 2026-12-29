@@ -4,7 +4,15 @@
 server {
     listen 80;
     server_name _;
-    return 301 https://${DOMAIN_NAME}$request_uri;
+
+    # Seule exception : le fichier que Let's Encrypt vient lire pour vérifier le domaine.
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/acme;
+    }
+
+    location / {
+        return 301 https://${DOMAIN_NAME}$request_uri;
+    }
 }
 
 server {

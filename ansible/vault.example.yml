@@ -1,0 +1,9 @@
+# Ce que contient group_vars/all/vault.yml, une fois déchiffré.
+# Ne pas remplir ce fichier : `make vault` crée le vrai.
+duckdns_token: 00000000-0000-0000-0000-000000000000
+wp_admin_email: moi@exemple.fr
+wp_user_email: visiteur@exemple.fr
+db_password: genere-au-hasard
+db_root_password: genere-au-hasard
+wp_admin_password: genere-au-hasard
+wp_user_password: genere-au-hasard
