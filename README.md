@@ -9,7 +9,6 @@ Terraform crée les serveurs, Ansible les configure, Docker Compose y fait tourn
 Il faut Linux ou WSL, `make`, `curl`, Python 3 avec `venv`, un client SSH, et le dossier du projet dans le système de fichiers Linux (pas `/mnt/c`). Terraform et Ansible sont installés dans le dossier du projet, sans sudo.
 
 ```
-make vault     # une seule fois : crée le fichier de secrets chiffré
 make           # crée les serveurs, puis les configure
 make destroy   # supprime tout, à lancer avant de quitter la machine
 ```
@@ -21,7 +20,8 @@ make destroy   # supprime tout, à lancer avant de quitter la machine
 | `make plan` | Montre ce que Terraform va créer, sans rien toucher |
 | `make servers` | Crée les serveurs seulement |
 | `make site` | Configure les serveurs seulement. Peut être relancé sans risque |
-| `make vault-edit` | Modifie les secrets |
+| `make vault-edit` | Ouvre le coffre chiffré pour lire ou modifier les secrets. Demande son mot de passe |
+| `make vault` | Crée un nouveau coffre. Inutile pour déployer : celui du projet est déjà dans le dépôt, chiffré |
 | `make test` | Teste la stack Docker en local, sans AWS |
 
 Pour ne pas retaper les clés AWS à chaque commande, les exporter une fois dans le terminal. Lancer ces lignes **une par une** : après chaque `read`, coller la valeur demandée (l'Access Key ID, puis la Secret Access Key) et appuyer sur Entrée. Rien ne s'affiche pour la seconde.
