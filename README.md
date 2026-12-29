@@ -24,7 +24,15 @@ make destroy   # supprime tout, à lancer avant de quitter la machine
 | `make vault-edit` | Modifie les secrets |
 | `make test` | Teste la stack Docker en local, sans AWS |
 
-Pour ne pas retaper les clés AWS à chaque commande, les exporter dans `AWS_ACCESS_KEY_ID` et `AWS_SECRET_ACCESS_KEY`.
+Pour ne pas retaper les clés AWS à chaque commande, les exporter une fois dans le terminal. Lancer ces lignes **une par une** : après chaque `read`, coller la valeur demandée (l'Access Key ID, puis la Secret Access Key) et appuyer sur Entrée. Rien ne s'affiche pour la seconde.
+
+```
+read -r AWS_ACCESS_KEY_ID
+read -rs AWS_SECRET_ACCESS_KEY
+export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+```
+
+Les clés restent en mémoire dans ce terminal seulement, et disparaissent quand on le ferme. Pour les effacer avant : `unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY`. Ne pas écrire `export AWS_SECRET_ACCESS_KEY=...` avec la valeur : elle serait enregistrée dans l'historique du terminal.
 
 ## La stack (`app/`)
 
