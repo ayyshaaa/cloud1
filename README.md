@@ -2,7 +2,37 @@
 
 Déploiement automatisé d'un site WordPress sur AWS.
 
-État : la stack Docker (`app/`) et la création des serveurs (`terraform/`) sont prêtes. Ansible arrive ensuite.
+Terraform crée les serveurs, Ansible les configure, Docker Compose y fait tourner WordPress, phpMyAdmin et MariaDB derrière nginx.
+
+## Déployer
+
+Il faut Linux ou WSL, `make`, `curl`, Python 3 avec `venv`, un client SSH, et le dossier du projet dans le système de fichiers Linux (pas `/mnt/c`). Terraform et Ansible sont installés dans le dossier du projet, sans sudo.
+
+```
+make           # crée les serveurs, puis les configure
+make destroy   # supprime tout, à lancer avant de quitter la machine
+```
+
+`make` demande les clés AWS, une confirmation, puis le mot de passe du vault. Le state est local : sans `make destroy`, les serveurs restent allumés et il faut les supprimer dans la console.
+
+| Autre commande | Effet |
+| --- | --- |
+| `make plan` | Montre ce que Terraform va créer, sans rien toucher |
+| `make servers` | Crée les serveurs seulement |
+| `make site` | Configure les serveurs seulement. Peut être relancé sans risque |
+| `make vault-edit` | Ouvre le coffre chiffré pour lire ou modifier les secrets. Demande son mot de passe |
+| `make vault` | Crée un nouveau coffre. Inutile pour déployer : celui du projet est déjà dans le dépôt, chiffré |
+| `make test` | Teste la stack Docker en local, sans AWS |
+
+Pour ne pas retaper les clés AWS à chaque commande, les exporter une fois dans le terminal. Lancer ces lignes **une par une** : après chaque `read`, coller la valeur demandée (l'Access Key ID, puis la Secret Access Key) et appuyer sur Entrée. Rien ne s'affiche pour la seconde.
+
+```
+read -r AWS_ACCESS_KEY_ID
+read -rs AWS_SECRET_ACCESS_KEY
+export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+```
+
+Les clés restent en mémoire dans ce terminal seulement, et disparaissent quand on le ferme. Pour les effacer avant : `unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY`. Ne pas écrire `export AWS_SECRET_ACCESS_KEY=...` avec la valeur : elle serait enregistrée dans l'historique du terminal.
 
 ## La stack (`app/`)
 
@@ -10,20 +40,13 @@ Déploiement automatisé d'un site WordPress sur AWS.
 | --- | --- | --- |
 | `nginx` | `nginx:1.30-alpine` | Seul point d'entrée (ports 80 et 443), TLS, aiguillage par URL |
 | `wordpress` | `wordpress:7.2-php8.4-fpm-alpine` | Exécute le PHP du site |
-| `wordpress-install` | `wordpress:cli-php8.4` | Installe le site au premier déploiement, puis s'arrête |
+| `wordpress-install` | `wordpress:cli-php8.4` | Tâche ponctuelle : installe le site au premier déploiement |
+| `certbot` | `certbot/certbot:v5.12.1` | Tâche ponctuelle : obtient et renouvelle le certificat |
 | `phpmyadmin` | `phpmyadmin:5.2-apache` | Administration de la base, sur `/phpmyadmin/` |
 | `mariadb` | `mariadb:11.8` | Base de données, sur un réseau sans accès à internet |
 
 Les données vivent dans deux volumes, `db_data` et `wp_data`.
 Les variables attendues sont dans `app/.env.example`. nginx attend `fullchain.pem` et `privkey.pem` dans `app/certs/`.
-
-## Tester en local
-
-```
-./app/tests/test_stack.sh
-```
-
-Le script utilise des mots de passe jetables et un certificat auto-signé, vérifie la stack, puis supprime tout. Il faut Docker, openssl, et les ports 80 et 443 libres.
 
 ## Les serveurs (`terraform/`)
 
@@ -37,25 +60,33 @@ Le script utilise des mots de passe jetables et un certificat auto-signé, véri
 
 Un serveur est créé par nom dans `duckdns_names`.
 
-Dans un terminal Linux ou WSL, donner les clés AWS (rien ne s'affiche pour la clé secrète) :
+## La configuration (`ansible/`)
 
-```
-read -p "Access Key ID : " AWS_ACCESS_KEY_ID
-read -s -p "Secret Access Key : " AWS_SECRET_ACCESS_KEY; echo
-export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
-```
+| Rôle | Ce qu'il fait |
+| --- | --- |
+| `base` | Paquets de base, pare-feu `ufw` (22, 80, 443) |
+| `docker` | Docker et Docker Compose, démarrés à chaque reboot |
+| `duckdns` | Fait pointer le nom de domaine vers le serveur |
+| `app` | Copie `app/`, écrit le `.env` depuis le vault, démarre les conteneurs |
+| `tls` | Certificat Let's Encrypt et renouvellement chaque nuit |
 
-Puis :
+Les réglages publics sont dans `group_vars/all/main.yml`, les secrets dans `group_vars/all/vault.yml` (chiffré, son contenu est décrit dans `vault.example.yml`).
 
-```
-cd terraform
-terraform init      # une seule fois
-terraform plan      # montre ce qui va être créé
-terraform apply     # crée les serveurs
-terraform destroy   # supprime tout
-```
+`letsencrypt_staging` vaut `true` pour les essais : le navigateur affiche un avertissement. Passer à `false` pour un vrai certificat. Let's Encrypt en délivre 5 par semaine au plus pour un même nom.
 
-Le state est local : lancer `terraform destroy` avant de quitter la machine, sinon les serveurs restent allumés et il faut les supprimer dans la console.
+Le certificat se renouvelle tout seul : le rôle `tls` installe une tâche planifiée (`cron`) sur la VM, dans `/etc/cron.d/cloud1-certificat`. Chaque nuit, elle lance `certbot`, qui ne fait rien tant que le certificat est encore récent, puis nginx recharge sa configuration.
+
+## Les scripts
+
+On ne les lance pas à la main : `make` et Ansible s'en chargent.
+
+| Script | Lancé par | Ce qu'il fait |
+| --- | --- | --- |
+| `scripts/install_tools.sh` | Toutes les commandes `make` sauf `make test` | Installe Terraform dans `.tools/` et Ansible dans `.venv/`, sans sudo. Vérifie que le Terraform téléchargé est bien celui publié par HashiCorp. Réutilise celui de la machine s'il existe. Ne fait rien si tout est déjà installé |
+| `scripts/create_vault.sh` | `make vault` | Demande le token DuckDNS et deux emails, tire quatre mots de passe au hasard, puis chiffre le tout dans `vault.yml`. Refuse d'écraser un vault existant |
+| `scripts/with_aws_keys.sh` | `make`, `make plan`, `make servers`, `make destroy` | Demande les clés AWS si elles ne sont pas déjà dans l'environnement, puis lance Terraform avec. La clé secrète ne s'affiche pas et rien n'est écrit sur le disque |
+| `app/wordpress/install.sh` | Le rôle Ansible `app`, dans le conteneur `wordpress-install` | Crée le site, le compte admin et le second compte. Ne change rien si c'est déjà fait |
+| `app/tests/test_stack.sh` | `make test` | Démarre la stack en local avec des mots de passe jetables, vérifie les exigences du sujet, puis supprime tout |
 
 ## Utilisation de l'IA
 

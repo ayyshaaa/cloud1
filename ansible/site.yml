@@ -1,0 +1,42 @@
+# Configure tous les serveurs de l'inventaire, en parallèle.
+- name: Déployer Cloud-1
+  hosts: web
+  become: true
+  gather_facts: false
+
+  pre_tasks:
+    - name: Attendre que le serveur accepte SSH
+      ansible.builtin.wait_for_connection:
+        timeout: 300
+
+    - name: Attendre la fin de la préparation par AWS (cloud-init)
+      ansible.builtin.command: cloud-init status --wait
+      register: cloud_init
+      changed_when: false
+      # 2 : terminé avec de simples avertissements.
+      failed_when: cloud_init.rc not in [0, 2]
+
+    - name: Lire les informations du serveur
+      ansible.builtin.setup:
+
+  roles:
+    - base
+    - docker
+    - duckdns
+    - app
+    - tls
+
+  post_tasks:
+    - name: Vérifier que le site répond en HTTPS
+      ansible.builtin.uri:
+        url: "https://{{ domain_name }}/"
+        # Le certificat est contrôlé par le rôle tls ; ici on teste le site.
+        validate_certs: false
+      register: site
+      until: site.status == 200
+      retries: 10
+      delay: 3
+
+    - name: Afficher l'adresse du site
+      ansible.builtin.debug:
+        msg: "https://{{ domain_name }} (certificat : {{ tls_status }})"

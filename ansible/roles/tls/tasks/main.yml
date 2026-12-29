@@ -1,0 +1,44 @@
+# Let's Encrypt vérifie qu'on contrôle le domaine : certbot dépose un fichier,
+# nginx le sert sur le port 80, Let's Encrypt vient le lire.
+# En cas d'échec, le site reste en HTTPS avec le certificat provisoire.
+- name: Obtenir le certificat
+  block:
+    - name: Demander le certificat à Let's Encrypt
+      ansible.builtin.command:
+        cmd: >-
+          docker compose run --rm -T certbot certonly --non-interactive --agree-tos
+          --server {{ tls_acme_server }} --email {{ wp_admin_email }}
+          --webroot --webroot-path /var/www/acme --domain {{ domain_name }}
+          --deploy-hook "cp -L $RENEWED_LINEAGE/fullchain.pem $RENEWED_LINEAGE/privkey.pem /certs/"
+          {{ tls_certbot_extra_args }}
+        chdir: "{{ app_dir }}"
+        creates: "{{ app_dir }}/{{ letsencrypt_dir }}/live/{{ domain_name }}/fullchain.pem"
+        expand_argument_vars: false
+      register: tls_request
+
+    - name: Recharger nginx avec le nouveau certificat
+      ansible.builtin.command:
+        cmd: docker compose exec -T nginx nginx -s reload
+        chdir: "{{ app_dir }}"
+      when: tls_request is changed # noqa: no-handler
+      changed_when: true
+
+    - name: Retenir le type de certificat
+      ansible.builtin.set_fact:
+        tls_status: "{{ 'de test' if letsencrypt_staging else 'valide' }}, délivré par Let's Encrypt"
+  rescue:
+    - name: Signaler l'échec
+      ansible.builtin.debug:
+        msg: "Let's Encrypt a refusé le certificat. {{ tls_request.stderr | default('') }}"
+
+    - name: Retenir que le certificat est provisoire
+      ansible.builtin.set_fact:
+        tls_status: provisoire, car Let's Encrypt a refusé
+
+# Un certificat dure 90 jours au plus. certbot ne fait rien s'il est encore récent.
+- name: Renouveler le certificat automatiquement chaque nuit
+  ansible.builtin.copy:
+    dest: /etc/cron.d/cloud1-certificat
+    mode: "0644"
+    content: |
+      17 3 * * * root cd {{ app_dir }} && docker compose run --rm -T certbot renew --quiet && docker compose exec -T nginx nginx -s reload
