@@ -23,6 +23,8 @@ site: tools
 
 destroy: tools
 	cd terraform && $(WITH_KEYS) $(TERRAFORM) destroy
+	@echo "Serveurs supprimés. Si tu avais exporté tes clés AWS, efface-les de ce terminal :"
+	@echo "  unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY"
 
 vault: tools
 	@./scripts/create_vault.sh
