@@ -74,6 +74,8 @@ Les réglages publics sont dans `group_vars/all/main.yml`, les secrets dans `gro
 
 `letsencrypt_staging` vaut `true` pour les essais : le navigateur affiche un avertissement. Passer à `false` pour un vrai certificat. Let's Encrypt en délivre 5 par semaine au plus pour un même nom.
 
+Le certificat se renouvelle tout seul : le rôle `tls` installe une tâche planifiée (`cron`) sur la VM, dans `/etc/cron.d/cloud1-certificat`. Chaque nuit, elle lance `certbot`, qui ne fait rien tant que le certificat est encore récent, puis nginx recharge sa configuration.
+
 ## Les scripts
 
 On ne les lance pas à la main : `make` et Ansible s'en chargent.
