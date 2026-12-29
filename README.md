@@ -66,6 +66,18 @@ Les réglages publics sont dans `group_vars/all/main.yml`, les secrets dans `gro
 
 `letsencrypt_staging` vaut `true` pour les essais : le navigateur affiche un avertissement. Passer à `false` pour un vrai certificat. Let's Encrypt en délivre 5 par semaine au plus pour un même nom.
 
+## Les scripts
+
+On ne les lance pas à la main : `make` et Ansible s'en chargent.
+
+| Script | Lancé par | Ce qu'il fait |
+| --- | --- | --- |
+| `scripts/install_tools.sh` | Toutes les commandes `make` sauf `make test` | Installe Terraform dans `.tools/` et Ansible dans `.venv/`, sans sudo. Vérifie que le Terraform téléchargé est bien celui publié par HashiCorp. Réutilise celui de la machine s'il existe. Ne fait rien si tout est déjà installé |
+| `scripts/create_vault.sh` | `make vault` | Demande le token DuckDNS et deux emails, tire quatre mots de passe au hasard, puis chiffre le tout dans `vault.yml`. Refuse d'écraser un vault existant |
+| `scripts/with_aws_keys.sh` | `make`, `make plan`, `make servers`, `make destroy` | Demande les clés AWS si elles ne sont pas déjà dans l'environnement, puis lance Terraform avec. La clé secrète ne s'affiche pas et rien n'est écrit sur le disque |
+| `app/wordpress/install.sh` | Le rôle Ansible `app`, dans le conteneur `wordpress-install` | Crée le site, le compte admin et le second compte. Ne change rien si c'est déjà fait |
+| `app/tests/test_stack.sh` | `make test` | Démarre la stack en local avec des mots de passe jetables, vérifie les exigences du sujet, puis supprime tout |
+
 ## Utilisation de l'IA
 
 Les fichiers de ce dépôt ont été écrits par Claude (Anthropic) à partir des choix d'Aïcha et de son projet Inception.
