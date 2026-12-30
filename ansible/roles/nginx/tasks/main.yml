@@ -1,18 +1,9 @@
-- name: Créer les dossiers de l'application
+- name: Créer les dossiers de nginx
   ansible.builtin.file:
     path: "{{ app_dir }}/{{ item }}"
     state: directory
     mode: "0755"
-  loop: ["", nginx, wordpress, certs, acme]
-
-- name: Copier les fichiers de l'application
-  ansible.builtin.copy:
-    src: "{{ playbook_dir }}/../app/{{ item }}"
-    dest: "{{ app_dir }}/{{ item }}"
-    mode: "0644"
-  loop:
-    - docker-compose.yml
-    - wordpress/install.sh
+  loop: [nginx, certs, acme]
 
 - name: Copier la configuration de nginx
   ansible.builtin.copy:
@@ -20,13 +11,6 @@
     dest: "{{ app_dir }}/nginx/default.conf.template"
     mode: "0644"
   notify: Redémarrer nginx
-
-- name: Écrire les secrets, lisibles par root seulement
-  ansible.builtin.template:
-    src: env.j2
-    dest: "{{ app_dir }}/.env"
-    mode: "0600"
-  no_log: true
 
 # nginx refuse de démarrer sans certificat. Celui-ci est remplacé par le rôle tls.
 - name: Créer un certificat provisoire
@@ -37,18 +21,13 @@
     chdir: "{{ app_dir }}/certs"
     creates: "{{ app_dir }}/certs/fullchain.pem"
 
-- name: Démarrer les conteneurs et attendre qu'ils soient prêts
+# Compose démarre aussi WordPress et phpMyAdmin s'ils ne tournent pas (depends_on).
+- name: Démarrer nginx
   community.docker.docker_compose_v2:
     project_src: "{{ app_dir }}"
+    services: [nginx]
     wait: true
     wait_timeout: 300
-
-- name: Installer WordPress s'il ne l'est pas encore
-  ansible.builtin.command:
-    cmd: docker compose run --rm -T wordpress-install
-    chdir: "{{ app_dir }}"
-  register: app_wp_install
-  changed_when: "'Installation de WordPress' in app_wp_install.stdout or 'Created user' in app_wp_install.stdout"
 
 - name: Appliquer tout de suite un éventuel redémarrage de nginx
   ansible.builtin.meta: flush_handlers
