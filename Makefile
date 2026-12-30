@@ -17,9 +17,10 @@ plan: tools
 servers: tools
 	cd terraform && $(TERRAFORM) init -input=false && $(WITH_KEYS) $(TERRAFORM) apply
 
+# make site ROLE=nginx : ne déploie qu'une partie, sur un serveur déjà installé.
 site: tools
 	@test -f $(VAULT) || { echo "Pas de vault : lance d'abord 'make vault'."; exit 1; }
-	cd ansible && $(PLAYBOOK) site.yml --ask-vault-pass
+	cd ansible && $(PLAYBOOK) site.yml --ask-vault-pass $(if $(ROLE),--tags $(ROLE))
 
 destroy: tools
 	cd terraform && $(WITH_KEYS) $(TERRAFORM) destroy

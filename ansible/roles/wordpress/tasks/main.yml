@@ -1,0 +1,26 @@
+- name: Créer le dossier du script d'installation
+  ansible.builtin.file:
+    path: "{{ app_dir }}/wordpress"
+    state: directory
+    mode: "0755"
+
+- name: Copier le script d'installation
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../app/wordpress/install.sh"
+    dest: "{{ app_dir }}/wordpress/install.sh"
+    mode: "0644"
+
+# Compose démarre aussi la base si elle ne tourne pas (depends_on).
+- name: Démarrer WordPress et attendre qu'il soit prêt
+  community.docker.docker_compose_v2:
+    project_src: "{{ app_dir }}"
+    services: [wordpress]
+    wait: true
+    wait_timeout: 300
+
+- name: Installer WordPress s'il ne l'est pas encore
+  ansible.builtin.command:
+    cmd: docker compose run --rm -T wordpress-install
+    chdir: "{{ app_dir }}"
+  register: wordpress_install
+  changed_when: "'Installation de WordPress' in wordpress_install.stdout or 'Created user' in wordpress_install.stdout"

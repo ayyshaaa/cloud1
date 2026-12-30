@@ -67,8 +67,14 @@ Un serveur est créé par nom dans `duckdns_names`.
 | `base` | Paquets de base, pare-feu `ufw` (22, 80, 443) |
 | `docker` | Docker et Docker Compose, démarrés à chaque reboot |
 | `duckdns` | Fait pointer le nom de domaine vers le serveur |
-| `app` | Copie `app/`, écrit le `.env` depuis le vault, démarre les conteneurs |
+| `stack` | Ce que les services partagent : `docker-compose.yml` et le `.env`, écrit depuis le vault |
+| `mariadb` | Démarre la base de données et attend qu'elle soit prête |
+| `wordpress` | Démarre WordPress, puis crée le site et les comptes s'ils n'existent pas |
+| `phpmyadmin` | Démarre phpMyAdmin |
+| `nginx` | Configuration, certificat provisoire et démarrage de nginx |
 | `tls` | Certificat Let's Encrypt et renouvellement chaque nuit |
+
+Pour ne déployer qu'une partie sur un serveur déjà installé : `make site ROLE=nginx`, avec n'importe quel nom de rôle du tableau. Compose démarre aussi les services dont elle dépend s'ils sont arrêtés.
 
 Les réglages publics sont dans `group_vars/all/main.yml`, les secrets dans `group_vars/all/vault.yml` (chiffré, son contenu est décrit dans `vault.example.yml`).
 
@@ -85,7 +91,7 @@ On ne les lance pas à la main : `make` et Ansible s'en chargent.
 | `scripts/install_tools.sh` | Toutes les commandes `make` sauf `make test` | Installe Terraform dans `.tools/` et Ansible dans `.venv/`, sans sudo. Vérifie que le Terraform téléchargé est bien celui publié par HashiCorp. Réutilise celui de la machine s'il existe. Ne fait rien si tout est déjà installé |
 | `scripts/create_vault.sh` | `make vault` | Demande le token DuckDNS et deux emails, tire quatre mots de passe au hasard, puis chiffre le tout dans `vault.yml`. Refuse d'écraser un vault existant |
 | `scripts/with_aws_keys.sh` | `make`, `make plan`, `make servers`, `make destroy` | Demande les clés AWS si elles ne sont pas déjà dans l'environnement, puis lance Terraform avec. La clé secrète ne s'affiche pas et rien n'est écrit sur le disque |
-| `app/wordpress/install.sh` | Le rôle Ansible `app`, dans le conteneur `wordpress-install` | Crée le site, le compte admin et le second compte. Ne change rien si c'est déjà fait |
+| `app/wordpress/install.sh` | Le rôle Ansible `wordpress`, dans le conteneur `wordpress-install` | Crée le site, le compte admin et le second compte. Ne change rien si c'est déjà fait |
 | `app/tests/test_stack.sh` | `make test` | Démarre la stack en local avec des mots de passe jetables, vérifie les exigences du sujet, puis supprime tout |
 
 ## Utilisation de l'IA
