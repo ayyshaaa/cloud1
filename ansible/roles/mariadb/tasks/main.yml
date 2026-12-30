@@ -1,0 +1,6 @@
+- name: Démarrer la base de données et attendre qu'elle soit prête
+  community.docker.docker_compose_v2:
+    project_src: "{{ app_dir }}"
+    services: [mariadb]
+    wait: true
+    wait_timeout: 300

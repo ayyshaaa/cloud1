@@ -6,10 +6,12 @@
 
   pre_tasks:
     - name: Attendre que le serveur accepte SSH
+      tags: always
       ansible.builtin.wait_for_connection:
         timeout: 300
 
     - name: Attendre la fin de la préparation par AWS (cloud-init)
+      tags: always
       ansible.builtin.command: cloud-init status --wait
       register: cloud_init
       changed_when: false
@@ -17,17 +19,25 @@
       failed_when: cloud_init.rc not in [0, 2]
 
     - name: Lire les informations du serveur
+      tags: always
       ansible.builtin.setup:
 
+  # Un rôle par partie. Une étiquette permet de n'en déployer qu'une, sur un
+  # serveur déjà installé : make site ROLE=nginx
   roles:
-    - base
-    - docker
-    - duckdns
-    - app
-    - tls
+    - { role: base, tags: base }
+    - { role: docker, tags: docker }
+    - { role: duckdns, tags: duckdns }
+    - { role: stack, tags: [stack, mariadb, wordpress, phpmyadmin, nginx, tls] }
+    - { role: mariadb, tags: mariadb }
+    - { role: wordpress, tags: wordpress }
+    - { role: phpmyadmin, tags: phpmyadmin }
+    - { role: nginx, tags: nginx }
+    - { role: tls, tags: tls }
 
   post_tasks:
     - name: Vérifier que le site répond en HTTPS
+      tags: [nginx, tls]
       ansible.builtin.uri:
         url: "https://{{ domain_name }}/"
         # Le certificat est contrôlé par le rôle tls ; ici on teste le site.
@@ -38,5 +48,6 @@
       delay: 3
 
     - name: Afficher l'adresse du site
+      tags: tls
       ansible.builtin.debug:
         msg: "https://{{ domain_name }} (certificat : {{ tls_status }})"
