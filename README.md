@@ -28,6 +28,8 @@ Ansible peut se connecter en SSH parce que le security group et ufw ouvrent le p
 
 Les conteneurs s'exécutent avec le processeur et la mémoire de l'instance. Le disque EBS garde leurs images et leurs volumes ; seules les données des volumes survivent à la suppression d'un conteneur.
 
+Chaque instance EC2 a son propre disque EBS. Il survit à un redémarrage et à un arrêt (stop) de l'instance, mais il est supprimé avec elle, par exemple par `make destroy`.
+
 ## Déployer
 
 Il faut Linux ou WSL, `make`, `curl`, Python 3 avec `venv`, un client SSH, et le dossier du projet dans le système de fichiers Linux (pas `/mnt/c`). Terraform et Ansible sont installés dans le dossier du projet, sans sudo.
