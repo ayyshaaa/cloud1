@@ -83,7 +83,9 @@ La stack utilise trois volumes Docker, rangés sur le disque de la VM, en dehors
 
 Docker remplit `pma_data` une seule fois, à sa création. Pour changer de version de phpMyAdmin sur une VM existante, il faut aussi supprimer ce volume : il ne contient aucune donnée.
 
-Les variables attendues sont dans `app/.env.example`. nginx attend `fullchain.pem` et `privkey.pem` dans `app/certs/`.
+Les variables attendues sont dans `app/.env.example`.
+
+Le certificat (`fullchain.pem`) et sa clé privée (`privkey.pem`) ne sont pas dans le dépôt : Ansible crée le dossier `/opt/cloud1/certs/` sur chaque VM, avec un certificat provisoire, puis certbot y copie celui de Let's Encrypt.
 
 ## Les serveurs (`terraform/`)
 
