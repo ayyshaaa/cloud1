@@ -2,7 +2,7 @@
 
 Déploiement automatisé d'un site WordPress sur AWS.
 
-Terraform crée les serveurs, Ansible les configure, Docker Compose y fait tourner WordPress, phpMyAdmin et MariaDB derrière nginx.
+Terraform crée les serveurs et Ansible les configure. Docker Compose y fait ensuite tourner WordPress, phpMyAdmin et MariaDB derrière nginx.
 
 ## Vue d'ensemble
 
@@ -10,36 +10,36 @@ Terraform crée les serveurs, Ansible les configure, Docker Compose y fait tourn
 
 ![Infrastructure AWS](docs/infra-aws.svg)
 
-Une requête suit ce trajet :
+Trajet d'une requête :
 
-1. Le navigateur demande à DuckDNS l'adresse IP du serveur, et la reçoit (1').
-2. La requête entre dans le VPC par l'internet gateway, passe l'ACL du sous-réseau, puis le security group, et arrive sur l'instance EC2.
+1. Le navigateur demande l'adresse IP du serveur à DuckDNS, qui la lui renvoie (1').
+2. La requête entre dans le VPC par l'internet gateway. Elle passe l'ACL du sous-réseau, puis le security group, avant d'arriver sur l'instance EC2.
 3. La réponse repart par le même chemin.
 
-Le schéma montre une requête en HTTPS. Si le visiteur arrive en HTTP, sur le port 80, nginx répond par une redirection (301) vers l'adresse en `https://`, et le navigateur refait sa requête sur le port 443.
+Le schéma montre une requête en HTTPS. Quand un visiteur arrive en HTTP, sur le port 80, nginx le redirige (301) vers l'adresse en `https://` et le navigateur refait sa requête sur le port 443.
 
-Ansible peut se connecter en SSH parce que le security group et ufw ouvrent le port 22, et que Terraform a donné à AWS la clé publique installée sur chaque instance. La clé privée reste dans `.ssh/`, sur la machine qui lance `make`.
+Ansible peut se connecter en SSH parce que le port 22 est ouvert dans le security group et dans ufw, et parce que la clé publique donnée à AWS par Terraform est installée sur chaque instance. La clé privée reste dans `.ssh/`, sur la machine qui lance `make`.
 
 ### Les conteneurs dans une instance EC2
 
 ![Conteneurs, réseaux Docker et volumes](docs/stack-docker.svg)
 
-`wordpress` et `phpmyadmin` sont dans les deux réseaux : ils reçoivent les requêtes de nginx et interrogent la base. nginx, lui, ne peut pas joindre `mariadb`.
+`wordpress` et `phpmyadmin` sont dans les deux réseaux, car ils reçoivent les requêtes de nginx et interrogent la base. nginx ne peut pas joindre `mariadb`.
 
-Les conteneurs s'exécutent avec le processeur et la mémoire de l'instance. Le disque EBS garde leurs images et leurs volumes ; seules les données des volumes survivent à la suppression d'un conteneur.
+Les conteneurs utilisent le processeur et la mémoire de l'instance pour s'exécuter. Leurs images et leurs volumes sont sur le disque EBS. Quand on supprime un conteneur, seules les données des volumes survivent.
 
-Chaque instance EC2 a son propre disque EBS. Il survit à un redémarrage et à un arrêt (stop) de l'instance, mais il est supprimé avec elle (réglage par défaut `delete_on_termination`), par exemple par `make destroy`.
+Chaque instance EC2 a son propre disque EBS, qui survit à un redémarrage ou à un arrêt (stop). Si on supprime l'instance, par exemple avec `make destroy`, son disque est supprimé aussi (réglage par défaut `delete_on_termination`).
 
 ## Déployer
 
-Il faut Linux ou WSL, `make`, `curl`, Python 3 avec `venv`, un client SSH, et le dossier du projet dans le système de fichiers Linux (pas `/mnt/c`). Terraform et Ansible sont installés dans le dossier du projet, sans sudo.
+Il faut Linux ou WSL, avec `make`, `curl`, Python 3 et `venv`, et un client SSH. Le dossier du projet doit être dans le système de fichiers Linux (pas dans `/mnt/c`). Terraform et Ansible s'y installent sans sudo.
 
 ```
 make           # crée les serveurs, puis les configure
 make destroy   # supprime tout, à lancer avant de quitter la machine
 ```
 
-`make` demande les clés AWS, une confirmation, puis le mot de passe du vault. Le state est local : sans `make destroy`, les serveurs restent allumés et il faut les supprimer dans la console.
+`make` demande les clés AWS, une confirmation, puis le mot de passe du vault. Le state est local. Si on quitte la machine sans `make destroy`, les serveurs restent allumés et il faut les supprimer dans la console.
 
 | Autre commande | Effet |
 | --- | --- |
@@ -47,10 +47,10 @@ make destroy   # supprime tout, à lancer avant de quitter la machine
 | `make servers` | Crée les serveurs seulement |
 | `make site` | Configure les serveurs seulement. Peut être relancé sans risque |
 | `make vault-edit` | Ouvre le coffre chiffré pour lire ou modifier les secrets. Demande son mot de passe |
-| `make vault` | Crée un nouveau coffre. Inutile pour déployer : celui du projet est déjà dans le dépôt, chiffré |
+| `make vault` | Crée un nouveau coffre. Inutile pour déployer, car celui du projet est déjà dans le dépôt, chiffré |
 | `make test` | Teste la stack Docker en local, sans AWS |
 
-Pour ne pas retaper les clés AWS à chaque commande, les exporter une fois dans le terminal. Lancer ces lignes **une par une** : après chaque `read`, coller la valeur demandée (l'Access Key ID, puis la Secret Access Key) et appuyer sur Entrée. Rien ne s'affiche pour la seconde.
+On peut exporter les clés AWS une fois dans le terminal pour ne pas les retaper à chaque commande. Il faut lancer ces lignes **une par une**. Après chaque `read`, coller la valeur demandée (l'Access Key ID, puis la Secret Access Key) et appuyer sur Entrée. La seconde ne s'affiche pas.
 
 ```
 read -r AWS_ACCESS_KEY_ID
@@ -58,7 +58,7 @@ read -rs AWS_SECRET_ACCESS_KEY
 export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
 ```
 
-Les clés restent en mémoire dans ce terminal seulement, et disparaissent quand on le ferme. Pour les effacer avant : `unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY`. Ne pas écrire `export AWS_SECRET_ACCESS_KEY=...` avec la valeur : elle serait enregistrée dans l'historique du terminal.
+Les clés restent en mémoire dans ce terminal seulement et disparaissent quand on le ferme. Pour les effacer avant, lancer `unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY`. Il ne faut pas écrire la valeur dans `export AWS_SECRET_ACCESS_KEY=...`, car elle serait enregistrée dans l'historique du terminal.
 
 ## La stack (`app/`)
 
@@ -71,7 +71,7 @@ Les clés restent en mémoire dans ce terminal seulement, et disparaissent quand
 | `phpmyadmin` | `phpmyadmin:5.2-fpm-alpine` | Exécute le PHP de phpMyAdmin, pour administrer la base sur `/phpmyadmin/` |
 | `mariadb` | `mariadb:11.8` | Base de données, sur un réseau sans accès à internet |
 
-La stack utilise trois volumes Docker, rangés sur le disque de la VM, en dehors des conteneurs :
+Les trois volumes Docker de la stack sont sur le disque de la VM, en dehors des conteneurs :
 
 | Volume | Contenu | Qui l'utilise |
 | --- | --- | --- |
@@ -79,13 +79,13 @@ La stack utilise trois volumes Docker, rangés sur le disque de la VM, en dehors
 | `wp_data` | Les fichiers de WordPress, dont les images envoyées | `wordpress`, et `nginx` en lecture seule |
 | `pma_data` | Le programme phpMyAdmin, sans aucune donnée du site | `phpmyadmin`, et `nginx` en lecture seule |
 
-`wp_data` et `pma_data` sont partagés avec nginx, car les conteneurs `wordpress` et `phpmyadmin` ne savent qu'exécuter du PHP. nginx leur transmet les pages `.php` et envoie lui-même le CSS, le JavaScript et les images. Il lui faut donc les mêmes fichiers.
+Les conteneurs `wordpress` et `phpmyadmin` ne savent qu'exécuter du PHP. nginx leur transmet donc les pages `.php`, mais envoie lui-même le CSS, le JavaScript et les images. Comme il lui faut les mêmes fichiers, `wp_data` et `pma_data` sont partagés avec lui.
 
-Docker remplit `pma_data` une seule fois, à sa création. Pour changer de version de phpMyAdmin sur une VM existante, il faut aussi supprimer ce volume : il ne contient aucune donnée.
+Docker ne remplit `pma_data` qu'à sa création. Pour changer de version de phpMyAdmin sur une VM existante, il faut donc aussi supprimer ce volume, qui ne contient aucune donnée.
 
 Les variables attendues sont dans `app/.env.example`.
 
-Le certificat (`fullchain.pem`) et sa clé privée (`privkey.pem`) ne sont pas dans le dépôt : Ansible crée le dossier `/opt/cloud1/certs/` sur chaque VM, avec un certificat provisoire, puis certbot y copie celui de Let's Encrypt.
+Le certificat (`fullchain.pem`) et sa clé privée (`privkey.pem`) ne sont pas dans le dépôt. Sur chaque VM, Ansible crée le dossier `/opt/cloud1/certs/` et y met un certificat provisoire, que certbot remplace ensuite par celui de Let's Encrypt.
 
 ## Les serveurs (`terraform/`)
 
@@ -97,7 +97,7 @@ Le certificat (`fullchain.pem`) et sa clé privée (`privkey.pem`) ne sont pas d
 | `main.tf` | Clé SSH, pare-feu, serveurs, inventaire Ansible |
 | `outputs.tf` | Ce qui s'affiche à la fin : adresses et commandes SSH |
 
-Un serveur est créé par nom dans `duckdns_names`.
+Terraform crée un serveur pour chaque nom de `duckdns_names`.
 
 ## La configuration (`ansible/`)
 
@@ -113,17 +113,17 @@ Un serveur est créé par nom dans `duckdns_names`.
 | `nginx` | Configuration, certificat provisoire et démarrage de nginx |
 | `tls` | Certificat Let's Encrypt et renouvellement chaque nuit |
 
-Pour ne déployer qu'une partie sur un serveur déjà installé : `make site ROLE=nginx`, avec n'importe quel nom de rôle du tableau. Compose démarre aussi les services dont elle dépend s'ils sont arrêtés.
+Sur un serveur déjà installé, on peut ne déployer qu'une partie avec `make site ROLE=nginx`, ou n'importe quel autre rôle du tableau. Si les services dont elle dépend sont arrêtés, Compose les démarre aussi.
 
-Les réglages publics sont dans `group_vars/all/main.yml`, les secrets dans `group_vars/all/vault.yml` (chiffré, son contenu est décrit dans `vault.example.yml`).
+Les réglages publics sont dans `group_vars/all/main.yml`. Les secrets sont chiffrés dans `group_vars/all/vault.yml`, dont le contenu est décrit dans `vault.example.yml`.
 
-`letsencrypt_staging` vaut `true` pour les essais : le navigateur affiche un avertissement. Passer à `false` pour un vrai certificat. Let's Encrypt en délivre 5 par semaine au plus pour un même nom.
+Pour les essais, `letsencrypt_staging` vaut `true` et le navigateur affiche un avertissement. Il faut le passer à `false` pour avoir un vrai certificat. Let's Encrypt en délivre au plus 5 par semaine pour un même nom.
 
-Le certificat se renouvelle tout seul : le rôle `tls` installe une tâche planifiée (`cron`) sur la VM, dans `/etc/cron.d/cloud1-certificat`. Chaque nuit, elle lance `certbot`, qui ne fait rien tant que le certificat est encore récent, puis nginx recharge sa configuration.
+Le certificat se renouvelle tout seul grâce à une tâche planifiée (`cron`) que le rôle `tls` installe sur la VM, dans `/etc/cron.d/cloud1-certificat`. Elle lance `certbot` chaque nuit, puis nginx recharge sa configuration. Tant que le certificat est encore récent, `certbot` ne fait rien.
 
 ## Les scripts
 
-On ne les lance pas à la main : `make` et Ansible s'en chargent.
+`make` et Ansible lancent ces scripts, on n'a pas à le faire à la main.
 
 | Script | Lancé par | Ce qu'il fait |
 | --- | --- | --- |
@@ -135,4 +135,4 @@ On ne les lance pas à la main : `make` et Ansible s'en chargent.
 
 ## Utilisation de l'IA
 
-Les fichiers de ce dépôt ont été écrits par Claude (Anthropic) à partir des choix d'Aïcha et de son projet Inception.
+Claude (Anthropic) a écrit les fichiers de ce dépôt à partir des choix d'Aïcha et de son projet Inception.
