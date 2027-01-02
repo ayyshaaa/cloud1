@@ -20,8 +20,6 @@ Le schéma montre une requête en HTTPS. Quand un visiteur arrive en HTTP, sur l
 
 Ansible peut se connecter en SSH parce que le port 22 est ouvert dans le security group et dans ufw, et parce que la clé publique donnée à AWS par Terraform est installée sur chaque instance. La clé privée reste dans `.ssh/`, sur la machine qui lance `make`.
 
-Il y a deux pare-feux. Le security group est un pare-feu d'AWS, placé devant la VM. Terraform en crée un seul, `web`, et AWS applique ses règles à chaque instance séparément. ufw est le pare-feu d'Ubuntu, dans la VM. Il filtre les programmes de la VM, comme SSH, mais pas les ports que Docker publie (80 et 443), car Docker ajoute ses propres règles avant celles de ufw.
-
 ### Les conteneurs dans une instance EC2
 
 ![Conteneurs, réseaux Docker et volumes](docs/stack-docker.svg)
