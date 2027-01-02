@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 790" width="1200" height="790" role="img" aria-label="Infrastructure AWS : VPC, zone de disponibilité, sous-réseau, ACL, security group, deux instances EC2 et leurs disques EBS" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2B3440">
+<defs><marker id="q" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3B7DC4"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F9464"/></marker><marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#D2693C"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6B7A8A"/></marker></defs>
+<rect width="1200" height="790" rx="12" fill="#FFFFFF"/>
+<rect x="320" y="30" width="855" height="690" rx="10" fill="#F5F8FB" fill-opacity="1" stroke="#9DB2C6" stroke-width="1.5"/>
+<text x="340" y="56" font-size="16" font-weight="700" fill="#2B3440" text-anchor="start">AWS, région eu-west-3 (Paris)</text>
+<rect x="445" y="175" width="710" height="527" rx="10" fill="#EAF6EF" fill-opacity="1" stroke="#86C3A0" stroke-width="1.5"/>
+<text x="465" y="199" font-size="14" font-weight="700" fill="#2B3440" text-anchor="start">VPC par défaut</text>
+<rect x="510" y="215" width="630" height="473" rx="10" fill="none" fill-opacity="1" stroke="#7C93AB" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="530" y="238" font-size="14" font-weight="700" fill="#2B3440" text-anchor="start">Zone de disponibilité eu-west-3a</text>
+<rect x="580" y="255" width="545" height="419" rx="10" fill="#E6F0FB" fill-opacity="1" stroke="#8DB4DD" stroke-width="1.5"/>
+<text x="645" y="278" font-size="14" font-weight="700" fill="#2B3440" text-anchor="start">Sous-réseau public</text>
+<rect x="705" y="295" width="405" height="195" rx="10" fill="#FCEDEB" fill-opacity="1" stroke="#E39C91" stroke-width="1.5"/>
+<text x="772" y="318" font-size="14" font-weight="700" fill="#2B3440" text-anchor="start">Security group « web »</text>
+<rect x="705" y="508" width="405" height="152" rx="10" fill="#FCEDEB" fill-opacity="1" stroke="#E39C91" stroke-width="1.5"/>
+<text x="772" y="531" font-size="14" font-weight="700" fill="#2B3440" text-anchor="start">Security group « web » (le même)</text>
+<rect x="395" y="330" width="100" height="150" rx="8" fill="#D3EBDD" fill-opacity="1" stroke="#6FB48C" stroke-width="1.5"/>
+<text x="445.0" y="350" font-size="12.5" font-weight="700" fill="#2B3440" text-anchor="middle">Internet</text>
+<text x="445.0" y="366" font-size="12.5" font-weight="700" fill="#2B3440" text-anchor="middle">gateway</text>
+<text x="445.0" y="383" font-size="11.5" font-weight="400" fill="#5A6878" text-anchor="middle">entrée du VPC</text>
+<rect x="527" y="330" width="106" height="150" rx="8" fill="#CFE1F5" fill-opacity="1" stroke="#7BA7D6" stroke-width="1.5"/>
+<text x="580.0" y="350" font-size="12.5" font-weight="700" fill="#2B3440" text-anchor="middle">ACL réseau</text>
+<text x="580.0" y="366" font-size="12.5" font-weight="700" fill="#2B3440" text-anchor="middle">(par défaut)</text>
+<text x="580.0" y="383" font-size="11.5" font-weight="400" fill="#5A6878" text-anchor="middle">tout passe</text>
+<rect x="652" y="330" width="106" height="150" rx="8" fill="#F8D3CD" fill-opacity="1" stroke="#DB8A7D" stroke-width="1.5"/>
+<text x="705.0" y="350" font-size="12.5" font-weight="700" fill="#2B3440" text-anchor="middle">Ports</text>
+<text x="705.0" y="366" font-size="12.5" font-weight="700" fill="#2B3440" text-anchor="middle">autorisés</text>
+<text x="705.0" y="383" font-size="11.5" font-weight="400" fill="#5A6878" text-anchor="middle">22, 80, 443</text>
+<rect x="652" y="548" width="106" height="95" rx="8" fill="#F8D3CD" fill-opacity="1" stroke="#DB8A7D" stroke-width="1.5"/>
+<text x="705" y="582" font-size="12.5" font-weight="700" fill="#2B3440" text-anchor="middle">Ports</text>
+<text x="705" y="598" font-size="12.5" font-weight="700" fill="#2B3440" text-anchor="middle">autorisés</text>
+<text x="705" y="615" font-size="11.5" font-weight="400" fill="#5A6878" text-anchor="middle">22, 80, 443</text>
+<rect x="800" y="335" width="295" height="140" rx="10" fill="#FFFFFF" fill-opacity="1" stroke="#7F90A2" stroke-width="1.5"/>
+<text x="815" y="359" font-size="14" font-weight="700" fill="#2B3440" text-anchor="start">EC2 cloud2ff7</text>
+<text x="815" y="378" font-size="12.5" font-weight="400" fill="#5A6878" text-anchor="start">t3.small, Ubuntu 22.04</text>
+<path d="M1000 413v44a40.0 8 0 0 0 80 0v-44" fill="#FFE3CF" stroke="#E0A077" stroke-width="1.5"/><ellipse cx="1040.0" cy="413" rx="40.0" ry="8" fill="#FFE3CF" stroke="#E0A077" stroke-width="1.5"/>
+<text x="1040" y="441.0" font-size="12" font-weight="700" fill="#2B3440" text-anchor="middle">EBS gp3</text>
+<text x="1040" y="455.0" font-size="11.5" font-weight="400" fill="#5A6878" text-anchor="middle">10 Go</text>
+<rect x="800" y="546" width="295" height="100" rx="10" fill="#FFFFFF" fill-opacity="1" stroke="#7F90A2" stroke-width="1.5"/>
+<text x="815" y="570" font-size="14" font-weight="700" fill="#2B3440" text-anchor="start">EC2 cloud2ff7remastered</text>
+<text x="815" y="589" font-size="12.5" font-weight="400" fill="#5A6878" text-anchor="start">t3.small, Ubuntu 22.04</text>
+<path d="M1000 592v38a40.0 8 0 0 0 80 0v-38" fill="#FFE3CF" stroke="#E0A077" stroke-width="1.5"/><ellipse cx="1040.0" cy="592" rx="40.0" ry="8" fill="#FFE3CF" stroke="#E0A077" stroke-width="1.5"/>
+<text x="1040" y="617.0" font-size="12" font-weight="700" fill="#2B3440" text-anchor="middle">EBS gp3</text>
+<text x="1040" y="631.0" font-size="11.5" font-weight="400" fill="#5A6878" text-anchor="middle">10 Go</text>
+<text x="815" y="612" font-size="12.5" font-weight="400" fill="#5A6878" text-anchor="start">Même stack, même ufw,</text>
+<text x="815" y="629" font-size="12.5" font-weight="400" fill="#5A6878" text-anchor="start">ses propres données</text>
+<rect x="820" y="386" width="62" height="35" rx="6" fill="#F8D3CD" fill-opacity="1" stroke="#DB8A7D" stroke-width="1.5"/>
+<text x="851" y="402" font-size="12.5" font-weight="700" fill="#2B3440" text-anchor="middle">ufw</text>
+<rect x="905" y="398" width="75" height="27" rx="6" fill="#F6F8FA" fill-opacity="1" stroke="#7F90A2" stroke-width="1.5"/>
+<text x="942" y="416" font-size="12.5" font-weight="700" fill="#2B3440" text-anchor="middle">SSH</text>
+<rect x="905" y="431" width="75" height="39" rx="6" fill="#F6F8FA" fill-opacity="1" stroke="#7F90A2" stroke-width="1.5"/>
+<text x="942" y="448" font-size="12.5" font-weight="700" fill="#2B3440" text-anchor="middle">nginx</text>
+<text x="942" y="463" font-size="11" font-weight="400" fill="#5A6878" text-anchor="middle">(Docker)</text>
+<rect x="25" y="70" width="225" height="215" rx="10" fill="#F1F4F7" fill-opacity="1" stroke="#A9B6C3" stroke-width="1.5"/>
+<text x="40" y="94" font-size="14" font-weight="700" fill="#2B3440" text-anchor="start">Machine qui lance make</text>
+<rect x="45" y="112" width="185" height="55" rx="10" fill="#FFFFFF" fill-opacity="1" stroke="#A9B6C3" stroke-width="1.5"/>
+<text x="137" y="145" font-size="14" font-weight="700" fill="#2B3440" text-anchor="middle">Terraform</text>
+<rect x="45" y="212" width="185" height="55" rx="10" fill="#FFFFFF" fill-opacity="1" stroke="#A9B6C3" stroke-width="1.5"/>
+<text x="137" y="245" font-size="14" font-weight="700" fill="#2B3440" text-anchor="middle">Ansible</text>
+<rect x="25" y="405" width="225" height="85" rx="10" fill="#E3EEFA" fill-opacity="1" stroke="#8DB4DD" stroke-width="1.5"/>
+<text x="137" y="453" font-size="15" font-weight="700" fill="#2B3440" text-anchor="middle">Navigateur</text>
+<rect x="25" y="600" width="225" height="60" rx="10" fill="#F1F4F7" fill-opacity="1" stroke="#A9B6C3" stroke-width="1.5"/>
+<text x="137" y="627" font-size="14" font-weight="700" fill="#2B3440" text-anchor="middle">DuckDNS</text>
+<text x="137" y="645" font-size="12" font-weight="400" fill="#5A6878" text-anchor="middle">nom de domaine → IP</text>
+<rect x="350" y="112" width="140" height="55" rx="10" fill="#FFFFFF" fill-opacity="1" stroke="#A9B6C3" stroke-width="1.5"/>
+<text x="420" y="145" font-size="14" font-weight="700" fill="#2B3440" text-anchor="middle">API AWS</text>
+<polyline points="230,140 350,140" fill="none" stroke="#6B7A8A" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g)"/>
+<text x="285" y="130" font-size="12" font-weight="400" fill="#5A6878" text-anchor="middle">clés IAM</text>
+<polyline points="490,140 800,140 800,175" fill="none" stroke="#6B7A8A" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g)"/>
+<text x="505" y="130" font-size="12.5" font-weight="400" fill="#5A6878" text-anchor="start">crée le security group, les EC2 et leurs EBS</text>
+<polyline points="230,240 290,240 290,412 905,412" fill="none" stroke="#D2693C" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#s)"/>
+<text x="240" y="230" font-size="12.5" font-weight="700" fill="#D2693C" text-anchor="start">SSH, 22</text>
+<polyline points="250,440 905,440" fill="none" stroke="#3B7DC4" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#q)"/>
+<polyline points="905,462 250,462" fill="none" stroke="#2F9464" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#r)"/>
+<circle cx="345" cy="440" r="10" fill="#3B7DC4"/><text x="345" y="444.5" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<circle cx="345" cy="463" r="10" fill="#2F9464"/><text x="345" y="467.5" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<polyline points="110,490 110,600" fill="none" stroke="#3B7DC4" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#q)"/>
+<polyline points="165,600 165,490" fill="none" stroke="#2F9464" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#r)"/>
+<circle cx="110" cy="540" r="10" fill="#3B7DC4"/><text x="110" y="544.5" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<circle cx="165" cy="540" r="10" fill="#2F9464"/><text x="165" y="544.5" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">1'</text>
+<text x="95" y="545" font-size="12.5" font-weight="400" fill="#5A6878" text-anchor="end">IP ?</text>
+<text x="181" y="545" font-size="12.5" font-weight="400" fill="#5A6878" text-anchor="start">IP de la VM</text>
+<polyline points="30,755 80,755" fill="none" stroke="#3B7DC4" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#q)"/>
+<text x="90" y="760" font-size="14" font-weight="400" fill="#2B3440" text-anchor="start">requête (HTTPS, 443)</text>
+<polyline points="300,755 350,755" fill="none" stroke="#2F9464" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#r)"/>
+<text x="360" y="760" font-size="14" font-weight="400" fill="#2B3440" text-anchor="start">réponse</text>
+<polyline points="470,755 520,755" fill="none" stroke="#D2693C" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#s)"/>
+<text x="530" y="760" font-size="14" font-weight="400" fill="#2B3440" text-anchor="start">configuration par Ansible</text>
+<polyline points="770,755 820,755" fill="none" stroke="#6B7A8A" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g)"/>
+<text x="830" y="760" font-size="14" font-weight="400" fill="#2B3440" text-anchor="start">création par Terraform</text>
+</svg>

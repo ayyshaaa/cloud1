@@ -30,22 +30,32 @@ server {
     root  /var/www/html;
     index index.php;
 
-    # /phpmyadmin/... part vers le conteneur phpMyAdmin.
+    # /phpmyadmin/... : les fichiers viennent du volume pma_data, le PHP du conteneur phpMyAdmin.
     location = /phpmyadmin {
         return 301 /phpmyadmin/;
     }
 
-    # ^~ : prioritaire sur le bloc \.php$ plus bas.
+    # ^~ : prioritaire sur le bloc \.php$ de WordPress, plus bas.
     location ^~ /phpmyadmin/ {
-        # DNS interne de Docker : l'adresse reste juste si le conteneur est recréé.
-        resolver 127.0.0.11 valid=10s;
-        set $pma phpmyadmin;
-        rewrite ^/phpmyadmin/(.*)$ /$1 break;
-        proxy_pass http://$pma;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto https;
+        root  /srv;
+        index index.php;
+
+        # Code interne de phpMyAdmin, qui n'a pas à être ouvert depuis un navigateur.
+        location ~ ^/phpmyadmin/(libraries|locale|sql|templates|tmp|vendor)/ {
+            return 404;
+        }
+
+        location ~ ^/phpmyadmin/(.+\.php)$ {
+            try_files $uri =404;
+            # DNS interne de Docker : l'adresse reste juste si le conteneur est recréé.
+            resolver 127.0.0.11 valid=10s;
+            set $pma phpmyadmin;
+            fastcgi_pass $pma:9000;
+            include fastcgi_params;
+            # Le même fichier, à sa place dans le conteneur phpMyAdmin.
+            fastcgi_param SCRIPT_FILENAME /var/www/html/$1;
+            fastcgi_param HTTPS on;
+        }
     }
 
     # Tout le reste est pour WordPress.

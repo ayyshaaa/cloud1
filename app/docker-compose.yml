@@ -73,12 +73,15 @@ services:
       wordpress:
         condition: service_healthy
 
+  # PHP-FPM seul, comme WordPress. Docker copie le programme dans le volume à sa création.
   phpmyadmin:
-    image: phpmyadmin:5.2-apache
+    image: phpmyadmin:5.2-fpm-alpine
     restart: always
     environment:
       PMA_HOST: mariadb
       PMA_ABSOLUTE_URI: https://${DOMAIN_NAME:?}/phpmyadmin/
+    volumes:
+      - pma_data:/var/www/html
     networks:
       - frontend
       - backend
@@ -96,7 +99,9 @@ services:
       - "80:80"
       - "443:443"
     volumes:
+      # Lecture seule : nginx envoie lui-même le CSS, le JavaScript et les images.
       - wp_data:/var/www/html:ro
+      - pma_data:/srv/phpmyadmin:ro
       - ./nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
       - ./certs:/etc/nginx/certs:ro
       - ./acme:/var/www/acme:ro
@@ -120,6 +125,7 @@ services:
 volumes:
   db_data:
   wp_data:
+  pma_data:
 
 networks:
   frontend:
