@@ -4,6 +4,56 @@ Déploiement automatisé d'un site WordPress sur AWS.
 
 Terraform crée les serveurs, Ansible les configure, Docker Compose y fait tourner WordPress, phpMyAdmin et MariaDB derrière nginx.
 
+## Vue d'ensemble
+
+Le déploiement :
+
+```mermaid
+flowchart LR
+    make["make"] --> terraform["1. Terraform"]
+    make --> ansible["2. Ansible"]
+    terraform -- "crée" --> sg
+    ansible -- "configure, en SSH" --> sg
+    subgraph aws["AWS, région Paris"]
+        subgraph sg["Pare-feu : ports 22, 80 et 443"]
+            vm1["VM cloud2ff7"]
+            vm2["VM cloud2ff7remastered"]
+        end
+    end
+```
+
+Dans chaque VM, la même stack, avec ses propres données :
+
+```mermaid
+flowchart TB
+    visiteur["Navigateur"]
+    subgraph vm["VM Ubuntu 22.04"]
+        subgraph front["Réseau frontend"]
+            nginx["nginx"]
+        end
+        subgraph deux["Sur les deux réseaux"]
+            wordpress["wordpress (PHP)"]
+            phpmyadmin["phpmyadmin (PHP)"]
+        end
+        subgraph back["Réseau backend, sans internet"]
+            mariadb["mariadb"]
+        end
+        wp_data[("wp_data")]
+        pma_data[("pma_data")]
+        db_data[("db_data")]
+    end
+    visiteur -- "HTTPS, port 443" --> nginx
+    nginx -- "le site" --> wordpress
+    nginx -- "/phpmyadmin/" --> phpmyadmin
+    wordpress --> mariadb
+    phpmyadmin --> mariadb
+    wordpress --- wp_data
+    phpmyadmin --- pma_data
+    mariadb --- db_data
+    nginx -. "lecture seule" .- wp_data
+    nginx -. "lecture seule" .- pma_data
+```
+
 ## Déployer
 
 Il faut Linux ou WSL, `make`, `curl`, Python 3 avec `venv`, un client SSH, et le dossier du projet dans le système de fichiers Linux (pas `/mnt/c`). Terraform et Ansible sont installés dans le dossier du projet, sans sudo.
@@ -42,10 +92,21 @@ Les clés restent en mémoire dans ce terminal seulement, et disparaissent quand
 | `wordpress` | `wordpress:7.2-php8.4-fpm-alpine` | Exécute le PHP du site |
 | `wordpress-install` | `wordpress:cli-php8.4` | Tâche ponctuelle : installe le site au premier déploiement |
 | `certbot` | `certbot/certbot:v5.12.1` | Tâche ponctuelle : obtient et renouvelle le certificat |
-| `phpmyadmin` | `phpmyadmin:5.2-apache` | Administration de la base, sur `/phpmyadmin/` |
+| `phpmyadmin` | `phpmyadmin:5.2-fpm-alpine` | Exécute le PHP de phpMyAdmin, pour administrer la base sur `/phpmyadmin/` |
 | `mariadb` | `mariadb:11.8` | Base de données, sur un réseau sans accès à internet |
 
-Les données vivent dans deux volumes, `db_data` et `wp_data`.
+La stack utilise trois volumes Docker, rangés sur le disque de la VM, en dehors des conteneurs :
+
+| Volume | Contenu | Qui l'utilise |
+| --- | --- | --- |
+| `db_data` | La base de données : articles, comptes, réglages | `mariadb` |
+| `wp_data` | Les fichiers de WordPress, dont les images envoyées | `wordpress`, et `nginx` en lecture seule |
+| `pma_data` | Le programme phpMyAdmin, sans aucune donnée du site | `phpmyadmin`, et `nginx` en lecture seule |
+
+`wp_data` et `pma_data` sont partagés avec nginx, car les conteneurs `wordpress` et `phpmyadmin` ne savent qu'exécuter du PHP. nginx leur transmet les pages `.php` et envoie lui-même le CSS, le JavaScript et les images. Il lui faut donc les mêmes fichiers.
+
+Docker remplit `pma_data` une seule fois, à sa création. Pour changer de version de phpMyAdmin sur une VM existante, il faut aussi supprimer ce volume : il ne contient aucune donnée.
+
 Les variables attendues sont dans `app/.env.example`. nginx attend `fullchain.pem` et `privkey.pem` dans `app/certs/`.
 
 ## Les serveurs (`terraform/`)
