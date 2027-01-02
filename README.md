@@ -12,24 +12,19 @@ Terraform crée les serveurs, Ansible les configure, Docker Compose y fait tourn
 
 Une requête suit ce trajet :
 
-1. Le navigateur demande à DuckDNS l'adresse IP du serveur.
+1. Le navigateur demande à DuckDNS l'adresse IP du serveur, et la reçoit (1').
 2. La requête entre dans le VPC par l'internet gateway, passe l'ACL du sous-réseau, puis le security group, et arrive sur l'instance EC2.
 3. La réponse repart par le même chemin.
 
-| Élément | Rôle | Créé par Terraform ? |
-| --- | --- | --- |
-| VPC | réseau privé du compte AWS | non, c'est celui fourni par défaut |
-| Zone de disponibilité | centre de données (ou groupe de centres) où tournent les serveurs | non, seulement choisie : `eu-west-3a` |
-| ACL réseau | filtre à l'entrée du sous-réseau | non, celle par défaut laisse tout passer |
-| Security group | pare-feu de chaque instance : ports 22, 80 et 443 | oui |
-| EC2 | serveur virtuel, un par nom de domaine | oui |
-| EBS | disque du serveur, 10 Go | oui, avec l'instance |
+Ansible peut se connecter en SSH parce que le security group et ufw ouvrent le port 22, et que Terraform a donné à AWS la clé publique installée sur chaque instance. La clé privée reste dans `.ssh/`, sur la machine qui lance `make`.
 
 ### Les conteneurs dans une instance EC2
 
 ![Conteneurs, réseaux Docker et volumes](docs/stack-docker.svg)
 
 `wordpress` et `phpmyadmin` sont dans les deux réseaux : ils reçoivent les requêtes de nginx et interrogent la base. nginx, lui, ne peut pas joindre `mariadb`.
+
+Les conteneurs s'exécutent avec le processeur et la mémoire de l'instance. Le disque EBS garde leurs images et leurs volumes ; seules les données des volumes survivent à la suppression d'un conteneur.
 
 ## Déployer
 

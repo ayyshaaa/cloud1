@@ -44,6 +44,7 @@
 <text x="800" y="441" font-size="12" font-weight="700" fill="#3B7DC4" text-anchor="start">SQL, port 3306</text>
 <rect x="245" y="550" width="800" height="150" rx="10" fill="#FFF0E4" fill-opacity="1" stroke="#E0A077" stroke-width="1.5"/>
 <text x="262" y="574" font-size="14" font-weight="700" fill="#2B3440" text-anchor="start">Disque EBS : les volumes Docker</text>
+<text x="1030" y="574" font-size="12.5" font-weight="400" fill="#5A6878" text-anchor="end">et aussi Ubuntu, Docker et les images des conteneurs</text>
 <path d="M330 596v32a55.0 8 0 0 0 110 0v-32" fill="#FFDCC2" stroke="#DB9567" stroke-width="1.5"/><ellipse cx="385.0" cy="596" rx="55.0" ry="8" fill="#FFDCC2" stroke="#DB9567" stroke-width="1.5"/>
 <text x="385" y="622" font-size="14" font-weight="700" fill="#2B3440" text-anchor="middle">wp_data</text>
 <text x="385" y="658" font-size="12.5" font-weight="400" fill="#2B3440" text-anchor="middle">fichiers de WordPress et images</text>

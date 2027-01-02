@@ -63,8 +63,9 @@
 <polyline points="110,490 110,600" fill="none" stroke="#3B7DC4" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#q)"/>
 <polyline points="165,600 165,490" fill="none" stroke="#2F9464" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#r)"/>
 <circle cx="110" cy="540" r="10" fill="#3B7DC4"/><text x="110" y="544.5" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<circle cx="165" cy="540" r="10" fill="#2F9464"/><text x="165" y="544.5" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">1'</text>
 <text x="95" y="545" font-size="12.5" font-weight="400" fill="#5A6878" text-anchor="end">IP ?</text>
-<text x="177" y="545" font-size="12.5" font-weight="400" fill="#5A6878" text-anchor="start">IP de la VM</text>
+<text x="181" y="545" font-size="12.5" font-weight="400" fill="#5A6878" text-anchor="start">IP de la VM</text>
 <polyline points="30,705 80,705" fill="none" stroke="#3B7DC4" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#q)"/>
 <text x="90" y="710" font-size="14" font-weight="400" fill="#2B3440" text-anchor="start">requête (HTTPS, 443)</text>
 <polyline points="300,705 350,705" fill="none" stroke="#2F9464" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#r)"/>
