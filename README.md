@@ -101,6 +101,18 @@ Terraform crée un serveur pour chaque nom de `duckdns_names`.
 
 ## La configuration (`ansible/`)
 
+Ansible impose une partie des noms de fichiers. `site.yml` est le point d'entrée : il liste les rôles à lancer, dans l'ordre. `inventory.yml`, créé par Terraform, contient les adresses des serveurs. Chaque rôle a son dossier dans `roles/`, où Ansible lit automatiquement le fichier `main.yml` de chaque sous-dossier :
+
+```
+roles/<rôle>/
+  tasks/main.yml      # les étapes du rôle
+  handlers/main.yml   # les actions lancées seulement si quelque chose a changé, comme redémarrer nginx
+  defaults/main.yml   # les valeurs par défaut des variables du rôle
+  templates/*.j2      # les fichiers à trous, remplis avec les variables (Jinja2)
+```
+
+Seul `tasks/` est présent dans tous les rôles, les autres sous-dossiers sont là si le rôle en a besoin. Les variables communes à tous les serveurs sont dans `group_vars/all/`.
+
 | Rôle | Ce qu'il fait |
 | --- | --- |
 | `base` | Paquets de base, pare-feu `ufw` (22, 80, 443) |
