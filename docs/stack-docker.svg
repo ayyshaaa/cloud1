@@ -63,5 +63,5 @@
 <text x="250" y="762" font-size="14" font-weight="400" fill="#2B3440" text-anchor="start">réponse</text>
 <rect x="360" y="747" width="40" height="20" rx="4" fill="#DCEBFA" fill-opacity="1" stroke="#4F8CCB" stroke-width="1.8" stroke-dasharray="5 4"/>
 <rect x="408" y="747" width="40" height="20" rx="4" fill="#D3F0E0" fill-opacity="1" stroke="#4FA37B" stroke-width="1.8" stroke-dasharray="5 4"/>
-<text x="460" y="762" font-size="14" font-weight="400" fill="#2B3440" text-anchor="start">réseaux Docker : wordpress et phpmyadmin sont dans les deux</text>
+<text x="460" y="762" font-size="14" font-weight="400" fill="#2B3440" text-anchor="start">réseaux Docker</text>
 </svg>
