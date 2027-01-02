@@ -64,6 +64,8 @@ check "HTTP redirige vers HTTPS"               code 301 "http://$D/"
 check "réinstaller ne change rien"             sh -c "docker compose run --rm -T wordpress-install 2>/dev/null | grep -q 'déjà installé'"
 check "la page de connexion s'affiche"         contains "https://$D/wp-login.php" user_login
 check "/phpmyadmin mène à phpMyAdmin"          contains "https://$D/phpmyadmin" pma_username
+check "nginx sert le style de phpMyAdmin"      code 200 "https://$D/phpmyadmin/themes/pmahomme/css/theme.css"
+check "le code interne de phpMyAdmin est caché" code 404 "https://$D/phpmyadmin/vendor/autoload.php"
 check "MariaDB n'est pas exposée"              not_published mariadb
 check "phpMyAdmin n'est pas exposé en direct"  not_published phpmyadmin
 check "PHP-FPM n'est pas exposé"               not_published wordpress
