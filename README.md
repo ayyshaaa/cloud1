@@ -16,6 +16,8 @@ Une requête suit ce trajet :
 2. La requête entre dans le VPC par l'internet gateway, passe l'ACL du sous-réseau, puis le security group, et arrive sur l'instance EC2.
 3. La réponse repart par le même chemin.
 
+Le schéma montre une requête en HTTPS. Si le visiteur arrive en HTTP, sur le port 80, nginx répond par une redirection (301) vers l'adresse en `https://`, et le navigateur refait sa requête sur le port 443.
+
 Ansible peut se connecter en SSH parce que le security group et ufw ouvrent le port 22, et que Terraform a donné à AWS la clé publique installée sur chaque instance. La clé privée reste dans `.ssh/`, sur la machine qui lance `make`.
 
 ### Les conteneurs dans une instance EC2
