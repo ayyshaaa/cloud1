@@ -6,53 +6,30 @@ Terraform crée les serveurs, Ansible les configure, Docker Compose y fait tourn
 
 ## Vue d'ensemble
 
-Le déploiement :
+### L'infrastructure sur AWS
 
-```mermaid
-flowchart LR
-    make["make"] --> terraform["1. Terraform"]
-    make --> ansible["2. Ansible"]
-    terraform -- "crée" --> sg
-    ansible -- "configure, en SSH" --> sg
-    subgraph aws["AWS, région Paris"]
-        subgraph sg["Pare-feu : ports 22, 80 et 443"]
-            vm1["VM cloud2ff7"]
-            vm2["VM cloud2ff7remastered"]
-        end
-    end
-```
+![Infrastructure AWS](docs/infra-aws.svg)
 
-Dans chaque VM, la même stack, avec ses propres données :
+Une requête suit ce trajet :
 
-```mermaid
-flowchart TB
-    visiteur["Navigateur"]
-    subgraph vm["VM Ubuntu 22.04"]
-        subgraph front["Réseau frontend"]
-            nginx["nginx"]
-        end
-        subgraph deux["Sur les deux réseaux"]
-            wordpress["wordpress (PHP)"]
-            phpmyadmin["phpmyadmin (PHP)"]
-        end
-        subgraph back["Réseau backend, sans internet"]
-            mariadb["mariadb"]
-        end
-        wp_data[("wp_data")]
-        pma_data[("pma_data")]
-        db_data[("db_data")]
-    end
-    visiteur -- "HTTPS, port 443" --> nginx
-    nginx -- "le site" --> wordpress
-    nginx -- "/phpmyadmin/" --> phpmyadmin
-    wordpress --> mariadb
-    phpmyadmin --> mariadb
-    wordpress --- wp_data
-    phpmyadmin --- pma_data
-    mariadb --- db_data
-    nginx -. "lecture seule" .- wp_data
-    nginx -. "lecture seule" .- pma_data
-```
+1. Le navigateur demande à DuckDNS l'adresse IP du serveur.
+2. La requête entre dans le VPC par l'internet gateway, passe l'ACL du sous-réseau, puis le security group, et arrive sur l'instance EC2.
+3. La réponse repart par le même chemin.
+
+| Élément | Rôle | Créé par Terraform ? |
+| --- | --- | --- |
+| VPC | réseau privé du compte AWS | non, c'est celui fourni par défaut |
+| Zone de disponibilité | centre de données (ou groupe de centres) où tournent les serveurs | non, seulement choisie : `eu-west-3a` |
+| ACL réseau | filtre à l'entrée du sous-réseau | non, celle par défaut laisse tout passer |
+| Security group | pare-feu de chaque instance : ports 22, 80 et 443 | oui |
+| EC2 | serveur virtuel, un par nom de domaine | oui |
+| EBS | disque du serveur, 10 Go | oui, avec l'instance |
+
+### Les conteneurs dans une instance EC2
+
+![Conteneurs, réseaux Docker et volumes](docs/stack-docker.svg)
+
+`wordpress` et `phpmyadmin` sont dans les deux réseaux : ils reçoivent les requêtes de nginx et interrogent la base. nginx, lui, ne peut pas joindre `mariadb`.
 
 ## Déployer
 

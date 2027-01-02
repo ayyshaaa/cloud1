@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 790" width="1100" height="790" role="img" aria-label="Conteneurs dans une instance EC2 : deux réseaux Docker qui se croisent, trajet de la requête et de la réponse" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2B3440">
+<defs><marker id="q" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3B7DC4"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F9464"/></marker><marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#D2693C"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6B7A8A"/></marker></defs>
+<rect width="1100" height="790" rx="12" fill="#FFFFFF"/>
+<rect x="215" y="30" width="860" height="690" rx="10" fill="#F6F8FA" fill-opacity="1" stroke="#7F90A2" stroke-width="1.5"/>
+<text x="235" y="56" font-size="16" font-weight="700" fill="#2B3440" text-anchor="start">Instance EC2 (une par nom de domaine)</text>
+<rect x="245" y="80" width="500" height="420" rx="10" fill="#DCEBFA" fill-opacity="0.65" stroke="#4F8CCB" stroke-width="2" stroke-dasharray="8 6"/>
+<rect x="510" y="105" width="535" height="420" rx="10" fill="#D3F0E0" fill-opacity="0.55" stroke="#4FA37B" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="262" y="104" font-size="14" font-weight="700" fill="#2F6DAE" text-anchor="start">Réseau Docker frontend</text>
+<text x="1030" y="130" font-size="14" font-weight="700" fill="#2C7A55" text-anchor="end">Réseau Docker backend</text>
+<text x="1030" y="147" font-size="12" font-weight="400" fill="#2C7A55" text-anchor="end">internal : sans accès à internet</text>
+<rect x="15" y="265" width="135" height="90" rx="10" fill="#E3EEFA" fill-opacity="1" stroke="#8DB4DD" stroke-width="1.5"/>
+<text x="82" y="315" font-size="15" font-weight="700" fill="#2B3440" text-anchor="middle">Navigateur</text>
+<rect x="285" y="255" width="140" height="110" rx="10" fill="#FFFFFF" fill-opacity="1" stroke="#7F90A2" stroke-width="1.5"/>
+<text x="355.0" y="300.0" font-size="15" font-weight="700" fill="#2B3440" text-anchor="middle">nginx</text>
+<text x="355.0" y="318.0" font-size="12" font-weight="400" fill="#5A6878" text-anchor="middle">TLS, CSS, images</text>
+<text x="355.0" y="334.0" font-size="12" font-weight="400" fill="#5A6878" text-anchor="middle"></text>
+<rect x="540" y="170" width="175" height="80" rx="10" fill="#FFFFFF" fill-opacity="1" stroke="#7F90A2" stroke-width="1.5"/>
+<text x="627.5" y="200.0" font-size="15" font-weight="700" fill="#2B3440" text-anchor="middle">wordpress</text>
+<text x="627.5" y="218.0" font-size="12" font-weight="400" fill="#5A6878" text-anchor="middle">exécute le PHP</text>
+<text x="627.5" y="234.0" font-size="12" font-weight="400" fill="#5A6878" text-anchor="middle">du site</text>
+<rect x="540" y="370" width="175" height="80" rx="10" fill="#FFFFFF" fill-opacity="1" stroke="#7F90A2" stroke-width="1.5"/>
+<text x="627.5" y="400.0" font-size="15" font-weight="700" fill="#2B3440" text-anchor="middle">phpmyadmin</text>
+<text x="627.5" y="418.0" font-size="12" font-weight="400" fill="#5A6878" text-anchor="middle">exécute le PHP</text>
+<text x="627.5" y="434.0" font-size="12" font-weight="400" fill="#5A6878" text-anchor="middle">de phpMyAdmin</text>
+<rect x="830" y="255" width="140" height="110" rx="10" fill="#FFFFFF" fill-opacity="1" stroke="#7F90A2" stroke-width="1.5"/>
+<text x="900.0" y="300.0" font-size="15" font-weight="700" fill="#2B3440" text-anchor="middle">mariadb</text>
+<text x="900.0" y="318.0" font-size="12" font-weight="400" fill="#5A6878" text-anchor="middle">base de données</text>
+<text x="900.0" y="334.0" font-size="12" font-weight="400" fill="#5A6878" text-anchor="middle"></text>
+<polyline points="150,295 285,295" fill="none" stroke="#3B7DC4" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#q)"/>
+<polyline points="285,325 150,325" fill="none" stroke="#2F9464" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#r)"/>
+<text x="182" y="285" font-size="12" font-weight="700" fill="#3B7DC4" text-anchor="middle">HTTPS</text>
+<polyline points="425,280 470,280 470,198 540,198" fill="none" stroke="#3B7DC4" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#q)"/>
+<polyline points="540,222 492,222 492,300 425,300" fill="none" stroke="#2F9464" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#r)"/>
+<polyline points="425,320 492,320 492,398 540,398" fill="none" stroke="#3B7DC4" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#q)"/>
+<polyline points="540,422 470,422 470,340 425,340" fill="none" stroke="#2F9464" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#r)"/>
+<polyline points="715,198 790,198 790,280 830,280" fill="none" stroke="#3B7DC4" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#q)"/>
+<polyline points="830,300 768,300 768,222 715,222" fill="none" stroke="#2F9464" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#r)"/>
+<polyline points="715,422 790,422 790,340 830,340" fill="none" stroke="#3B7DC4" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#q)"/>
+<polyline points="830,320 768,320 768,398 715,398" fill="none" stroke="#2F9464" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#r)"/>
+<text x="460" y="205" font-size="12" font-weight="700" fill="#3B7DC4" text-anchor="end">FastCGI, 9000</text>
+<text x="460" y="408" font-size="12" font-weight="700" fill="#3B7DC4" text-anchor="end">/phpmyadmin/</text>
+<text x="460" y="424" font-size="12" font-weight="700" fill="#3B7DC4" text-anchor="end">FastCGI, 9000</text>
+<text x="800" y="190" font-size="12" font-weight="700" fill="#3B7DC4" text-anchor="start">SQL, port 3306</text>
+<text x="800" y="441" font-size="12" font-weight="700" fill="#3B7DC4" text-anchor="start">SQL, port 3306</text>
+<rect x="245" y="550" width="800" height="150" rx="10" fill="#FFF0E4" fill-opacity="1" stroke="#E0A077" stroke-width="1.5"/>
+<text x="262" y="574" font-size="14" font-weight="700" fill="#2B3440" text-anchor="start">Disque EBS : les volumes Docker</text>
+<path d="M330 596v32a55.0 8 0 0 0 110 0v-32" fill="#FFDCC2" stroke="#DB9567" stroke-width="1.5"/><ellipse cx="385.0" cy="596" rx="55.0" ry="8" fill="#FFDCC2" stroke="#DB9567" stroke-width="1.5"/>
+<text x="385" y="622" font-size="14" font-weight="700" fill="#2B3440" text-anchor="middle">wp_data</text>
+<text x="385" y="658" font-size="12.5" font-weight="400" fill="#2B3440" text-anchor="middle">fichiers de WordPress et images</text>
+<text x="385" y="676" font-size="12" font-weight="400" fill="#5A6878" text-anchor="middle">écrit par wordpress, lu par nginx</text>
+<path d="M595 596v32a55.0 8 0 0 0 110 0v-32" fill="#FFDCC2" stroke="#DB9567" stroke-width="1.5"/><ellipse cx="650.0" cy="596" rx="55.0" ry="8" fill="#FFDCC2" stroke="#DB9567" stroke-width="1.5"/>
+<text x="650" y="622" font-size="14" font-weight="700" fill="#2B3440" text-anchor="middle">pma_data</text>
+<text x="650" y="658" font-size="12.5" font-weight="400" fill="#2B3440" text-anchor="middle">programme phpMyAdmin</text>
+<text x="650" y="676" font-size="12" font-weight="400" fill="#5A6878" text-anchor="middle">fourni par phpmyadmin, lu par nginx</text>
+<path d="M860 596v32a55.0 8 0 0 0 110 0v-32" fill="#FFDCC2" stroke="#DB9567" stroke-width="1.5"/><ellipse cx="915.0" cy="596" rx="55.0" ry="8" fill="#FFDCC2" stroke="#DB9567" stroke-width="1.5"/>
+<text x="915" y="622" font-size="14" font-weight="700" fill="#2B3440" text-anchor="middle">db_data</text>
+<text x="915" y="658" font-size="12.5" font-weight="400" fill="#2B3440" text-anchor="middle">articles, comptes, réglages</text>
+<text x="915" y="676" font-size="12" font-weight="400" fill="#5A6878" text-anchor="middle">utilisé par mariadb seulement</text>
+<polyline points="30,757 80,757" fill="none" stroke="#3B7DC4" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#q)"/>
+<text x="90" y="762" font-size="14" font-weight="400" fill="#2B3440" text-anchor="start">requête</text>
+<polyline points="190,757 240,757" fill="none" stroke="#2F9464" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#r)"/>
+<text x="250" y="762" font-size="14" font-weight="400" fill="#2B3440" text-anchor="start">réponse</text>
+<rect x="360" y="747" width="40" height="20" rx="4" fill="#DCEBFA" fill-opacity="1" stroke="#4F8CCB" stroke-width="1.8" stroke-dasharray="5 4"/>
+<rect x="408" y="747" width="40" height="20" rx="4" fill="#D3F0E0" fill-opacity="1" stroke="#4FA37B" stroke-width="1.8" stroke-dasharray="5 4"/>
+<text x="460" y="762" font-size="14" font-weight="400" fill="#2B3440" text-anchor="start">réseaux Docker : wordpress et phpmyadmin sont dans les deux</text>
+</svg>
