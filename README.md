@@ -129,7 +129,7 @@ Sur un serveur déjà installé, on peut ne déployer qu'une partie avec `make s
 
 Les réglages publics sont dans `group_vars/all/main.yml`. Les secrets sont chiffrés dans `group_vars/all/vault.yml`, dont le contenu est décrit dans `vault.example.yml`.
 
-Pour les essais, `letsencrypt_staging` vaut `true` et le navigateur affiche un avertissement. Il faut le passer à `false` pour avoir un vrai certificat. Let's Encrypt en délivre au plus 5 par semaine pour un même nom.
+**ATTENTION :** si `letsencrypt_staging` vaut `false`, chaque déploiement neuf demande un vrai certificat, et Let's Encrypt n'en délivre que 5 par semaine pour un même nom. Pour les essais, laisser `true` : le certificat est un faux et le navigateur affiche un avertissement.
 
 Le certificat se renouvelle tout seul grâce à une tâche planifiée (`cron`) que le rôle `tls` installe sur la VM, dans `/etc/cron.d/cloud1-certificat`. Elle lance `certbot` chaque nuit, puis nginx recharge sa configuration. Tant que le certificat est encore récent, `certbot` ne fait rien.
 
